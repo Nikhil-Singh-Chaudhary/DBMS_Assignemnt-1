@@ -1,0 +1,124 @@
+{
+  "database": "logistics_shipping_db",
+  "source_reference": "Modeled on Kaggle E-Commerce Shipping Data (prachi13/customer-analytics)",
+  "collections": [
+    "customers",
+    "shipments"
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "name": "Filter and Projection - High Importance Delayed Flight Shipments",
+      "operation": "find",
+      "collection": "shipments",
+      "filter": {
+        "Mode_of_Shipment": "Flight",
+        "Product_Importance": "high",
+        "Reached_on_Time": 1
+      },
+      "projection": {
+        "_id": 0,
+        "Shipment_ID": 1,
+        "Customer_ID": 1,
+        "Warehouse_Block": 1,
+        "Cost_of_Product_USD": 1,
+        "Weight_in_gms": 1
+      }
+    },
+    {
+      "id": 2,
+      "name": "Sorting - Top 10 Heaviest Shipments",
+      "operation": "find",
+      "collection": "shipments",
+      "filter": {},
+      "projection": {
+        "_id": 0,
+        "Shipment_ID": 1,
+        "Mode_of_Shipment": 1,
+        "Weight_in_gms": 1,
+        "Cost_of_Product_USD": 1
+      },
+      "sort": {
+        "Weight_in_gms": -1
+      },
+      "limit": 10
+    },
+    {
+      "id": 3,
+      "name": "Count - Total Delayed Shipments",
+      "operation": "countDocuments",
+      "collection": "shipments",
+      "filter": {
+        "Reached_on_Time": 1
+      }
+    },
+    {
+      "id": 4,
+      "name": "Aggregation - Average Cost & Delay Rate by Shipping Mode",
+      "operation": "aggregate",
+      "collection": "shipments",
+      "pipeline": [
+        {
+          "$group": {
+            "_id": "$Mode_of_Shipment",
+            "total_shipments": {
+              "$sum": 1
+            },
+            "avg_cost_usd": {
+              "$avg": "$Cost_of_Product_USD"
+            },
+            "avg_weight_gms": {
+              "$avg": "$Weight_in_gms"
+            },
+            "delayed_count": {
+              "$sum": "$Reached_on_Time"
+            }
+          }
+        },
+        {
+          "$sort": {
+            "total_shipments": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Relationship-Aware Query - $lookup Shipments & Customers",
+      "operation": "aggregate",
+      "collection": "shipments",
+      "pipeline": [
+        {
+          "$match": {
+            "Reached_on_Time": 1
+          }
+        },
+        {
+          "$lookup": {
+            "from": "customers",
+            "localField": "Customer_ID",
+            "foreignField": "Customer_ID",
+            "as": "customer_profile"
+          }
+        },
+        {
+          "$unwind": "$customer_profile"
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "Shipment_ID": 1,
+            "Customer_Name": "$customer_profile.name",
+            "Mode_of_Shipment": 1,
+            "Cost_of_Product_USD": 1
+          }
+        },
+        {
+          "$sort": {
+            "Cost_of_Product_USD": -1
+          }
+        }
+      ]
+    }
+  ]
+}
