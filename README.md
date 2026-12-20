@@ -1,4 +1,4 @@
-# Assignment 2: MongoDB Basics & Data Preparation — E-Commerce Shipping
+# Assignment 1: MongoDB Basics & Data Preparation — E-Commerce Shipping
 
 Modeled on the **Kaggle E-Commerce Shipping Data** (`prachi13/customer-analytics`).
 
@@ -9,7 +9,3 @@ Modeled on the **Kaggle E-Commerce Shipping Data** (`prachi13/customer-analytics
 - `shipments_by_mode_status.png` (On-Time vs Delayed chart)
 - `shipping_cleaning_audit.png` (Before vs After audit)
 
-## Quick Import
-```bash
-mongoimport --db logistics_shipping_db --collection shipments --type csv --headerline --file clean_ecommerce_shipping_data.csv
-```
